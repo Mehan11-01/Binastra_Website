@@ -523,6 +523,30 @@ body{font-size:16px;line-height:1.65}
   gap: 0 24px;
 }
 
+.site-header-wrap { position: relative; }
+
+.ad-measurement-notice {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+  font-size: 14px;
+}
+
+.ad-measurement-notice .container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.ad-measurement-notice .ad-measurement-actions { margin: 0; }
+.ad-measurement-notice a { text-decoration: underline; }
+
+.ad-measurement-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.ad-measurement-actions .btn { min-height: 40px; padding: 6px 16px; }
+.ad-measurement-actions .btn[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
 @media (max-width: 560px) and (max-height: 720px) and (orientation: portrait) {
   .hero { height: auto; min-height: 100svh; padding-block: 78px 88px; }
   .hero-content { padding-top: 0; }

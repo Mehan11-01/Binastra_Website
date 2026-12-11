@@ -23,6 +23,7 @@ The server previews the project on your computer’s loopback interface. Images 
 | `privacy-policy.html`, `terms-of-use.html` | Standalone privacy policy and website terms linked from the homepage footer |
 | `styles.css` | Reference-inspired dark teal, ivory, gold and WhatsApp-green design system, responsive navigation and component layouts |
 | `script.js` | Site configuration, location explorer, floor plans, gallery carousel, WhatsApp messages, form submission and local tracking |
+| `ads-attribution.js` | Session-scoped Google Ads attribution and advertising measurement preference |
 | `assets/images/` | Optimised project-reference imagery, labelled illustrative photos and three demonstration SVG layout studies |
 | `assets/fonts/` | Local Latin WOFF2 fonts and their Open Font License notices |
 | `assets/favicon.svg` | Original typographic favicon |
@@ -60,7 +61,21 @@ Every page loads Google Tag Manager container `GTM-N56C2CQC`. The published cont
 | `enquiry_submit` | Contact form submission result |
 | `whatsapp_click` | WhatsApp button click |
 
-The homepage events contain `event`, `section` and `item` fields. Keep those fields limited to event and interface identifiers.
+The homepage events contain `event`, `section` and `item` fields. WhatsApp clicks also include
+`whatsapp_url`, `whatsapp_type`, `whatsapp_message`, `property_id` and `reference_id`.
+The message field contains a site-generated template when it matches the clicked link. The reference field contains
+the selected floor-plan ID for layout pricing. Missing values are `null`.
+
+After a visitor allows advertising measurement, the site saves available `gclid`, `gbraid` and `wbraid`
+in the current tab's session storage and includes them in later WhatsApp click events. A landing URL with a valid
+click ID starts a new attribution record. Untagged pages retain the existing record. Visitors can clear the record
+by declining advertising measurement in the Privacy Policy.
+
+In GTM, use the exact Custom Event name `whatsapp_click` on the Google Ads conversion tag for WhatsApp link clicks.
+Add a Data Layer Variable named `ads_attribution_consent` and require it to equal `true` for that tag.
+Use the account's applicable Google consent settings for the Google tag or Conversion Linker.
+Verify the trigger in Preview before publishing. Offline lead imports require a separate way to associate a qualified
+lead with its click ID.
 
 ## What is still needed
 

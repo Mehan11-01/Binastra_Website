@@ -1,7 +1,6 @@
 'use strict';
 
 (() => {
-  // Local Phase 1. No external tracking code is loaded; the contact form posts only when submitted.
   const config = {
     advisor: { greetingName: 'Suria', phone: '60172456779' },
     plans: {
@@ -48,26 +47,62 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   window.dataLayer = window.dataLayer || [];
-  // Only controlled identifiers enter the queue. Never enqueue messages or personal data.
-  function track(event, section, item = '') {
-    window.dataLayer.push({ event, section, item });
+  // Event details contain site-controlled content and consented ad click IDs.
+  function track(event, section, item = '', details = {}) {
+    window.dataLayer.push({ ...details, event, section, item });
   }
-  function whatsapp(message) {
-    const text = `Hi ${config.advisor.greetingName}, ${message.trimEnd()} 😊`;
-    return `https://wa.me/${config.advisor.phone}?text=${encodeURIComponent(text)}`;
+  function whatsappMessage(message) {
+    return `Hi ${config.advisor.greetingName}, ${message.trimEnd()} 😊`;
   }
   function pressed(buttons, selected) {
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
   }
 
   $$('[data-wa]').forEach(link => {
-    const enquiry = link.dataset.wa;
-    link.href = whatsapp(config.enquiries[enquiry]);
-    link.addEventListener('click', () => {
-      const item = enquiry === 'layout-pricing' ? selectedPlan : enquiry;
-      track('whatsapp_click', enquiry, item);
-    });
+    const message = config.enquiries[link.dataset.wa];
+    if (typeof message === 'string') {
+      link.href = `https://wa.me/${config.advisor.phone}?text=${encodeURIComponent(whatsappMessage(message))}`;
+    }
   });
+
+  function trackWhatsAppClick(event) {
+    if (!event.isTrusted || (event.type === 'auxclick' && event.button !== 1)) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link) return;
+
+    const { protocol, hostname, pathname } = link;
+    const webLink = protocol === 'https:' && (hostname === 'wa.me' ||
+      (['api.whatsapp.com', 'web.whatsapp.com'].includes(hostname) && /^\/send\/?$/.test(pathname)));
+    if (!webLink && !(protocol === 'whatsapp:' && hostname === 'send')) return;
+
+    const destination = new URL(link.href);
+    const text = destination.searchParams.get('text');
+    const phone = destination.searchParams.get('phone');
+    destination.username = '';
+    destination.password = '';
+    destination.search = '';
+    destination.hash = '';
+    if (phone === config.advisor.phone) destination.searchParams.set('phone', phone);
+
+    const message = config.enquiries[link.dataset.wa];
+    const type = typeof message === 'string' ? link.dataset.wa : 'other-whatsapp';
+    const reference = type === 'layout-pricing' ? selectedPlan : null;
+    track('whatsapp_click', type, reference ?? type, {
+      whatsapp_url: destination.href,
+      whatsapp_type: type,
+      whatsapp_message: typeof message === 'string' && text === whatsappMessage(message) ? text : null,
+      property_id: 'cochrane-residency',
+      reference_id: reference,
+      ads_attribution_consent: false,
+      gclid: null,
+      gbraid: null,
+      wbraid: null,
+      ...window.cochraneAdsAttribution?.get()
+    });
+  }
+
+  document.addEventListener('click', trackWhatsAppClick, true);
+  document.addEventListener('auxclick', trackWhatsAppClick, true);
 
   // Navigation works as ordinary section links without JavaScript.
   const menu = $('.menu-toggle');
