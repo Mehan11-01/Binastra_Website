@@ -13,7 +13,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Visit **http://127.0.0.1:8080/**. Stop the server with `Ctrl+C`. If that port is occupied, use `8081` instead. You can also open `index.html` directly for a basic preview; the local HTTP server is preferred for browser testing.
 
-This serves only this new project on your computer’s loopback interface. It does not publish it. All images and fonts are local, so viewing the page does not require third-party asset requests. External links, including WhatsApp, open only when selected.
+The server previews the project on your computer’s loopback interface. Images and fonts are served locally. The pages load the Google Tag Manager container from Google.
 
 ## Files
 
@@ -49,7 +49,7 @@ The page deliberately contains `noindex, nofollow` for the local design stage. S
 
 ## Tracking architecture
 
-No GTM container, Google Ads tag, pixel, iframe or analytics library is installed. There is no conversion reporting or data transmission. A local `window.dataLayer` array receives controlled event identifiers for inspection in browser developer tools:
+Every page loads Google Tag Manager container `GTM-N56C2CQC`. The published container configuration determines which tags run and where they send data. The homepage pushes these events to `window.dataLayer`.
 
 | Event | Trigger |
 | --- | --- |
@@ -60,9 +60,7 @@ No GTM container, Google Ads tag, pixel, iframe or analytics library is installe
 | `enquiry_submit` | Contact form submission result |
 | `whatsapp_click` | WhatsApp button click |
 
-Events have only `event`, `section` and `item` fields. Do not add phone numbers, names, email addresses, free-text messages or other personal data to that queue. Events are temporary in-memory data and disappear on reload. The site uses no cookies or browser storage.
-
-Installing a GTM container, production advertising conversions, consent controls or other collection mechanisms requires a separate approved phase and an updated privacy policy.
+The homepage events contain `event`, `section` and `item` fields. Keep those fields limited to event and interface identifiers.
 
 ## What is still needed
 
