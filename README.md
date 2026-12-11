@@ -1,6 +1,6 @@
-# Binastra Cochrane — Phase 1
+# Cochrane Residency
 
-A standalone luxury property homepage in HTML5, CSS and vanilla JavaScript. The current design follows the conversion-focused flow of Bangsar Projects: image-led hero, benefits, location, transit, layouts, project briefing, future developments, gallery, advisor and enquiry. Cochrane’s content and branding remain distinct.
+A standalone property marketing site in HTML, CSS and vanilla JavaScript. It includes project highlights, a location explorer, floor plans, future developments, a facilities gallery, FAQs and a contact form.
 
 ## Preview locally
 
@@ -19,9 +19,10 @@ This serves only this new project on your computer’s loopback interface. It do
 
 | File or directory | Purpose |
 | --- | --- |
-| `index.html` | Complete homepage, metadata, accessible content, independent-representative disclaimer, draft privacy notice and gallery dialog |
+| `index.html` | Homepage, metadata, independent-representative disclaimer and gallery |
+| `privacy-policy.html`, `terms-of-use.html` | Standalone privacy policy and website terms linked from the homepage footer |
 | `styles.css` | Reference-inspired dark teal, ivory, gold and WhatsApp-green design system, responsive navigation and component layouts |
-| `script.js` | Editable data/configuration, selectors, filters, location explorer, timeline, gallery viewer, WhatsApp message generation and local tracking queue |
+| `script.js` | Site configuration, location explorer, floor plans, gallery carousel, WhatsApp messages, form submission and local tracking |
 | `assets/images/` | Optimised project-reference imagery, labelled illustrative photos and three demonstration SVG layout studies |
 | `assets/fonts/` | Local Latin WOFF2 fonts and their Open Font License notices |
 | `assets/favicon.svg` | Original typographic favicon |
@@ -33,20 +34,16 @@ This serves only this new project on your computer’s loopback interface. It do
 
 - Responsive menu with expanded state, Escape dismissal and section navigation.
 - Sticky mobile WhatsApp enquiry button with safe-area spacing.
-- Three selectable **demonstration** layout drawings; these are not official unit plans.
-- Location category filters, destination details and corresponding schematic highlights.
-- Status-based future-development timeline. Unverified dates are omitted.
-- Gallery filters and a native modal viewer with previous/next controls, arrow keys, Escape dismissal and focus restoration.
-- Topic selector and section-specific WhatsApp enquiries to **Premm, +60 19-899 5496**.
-- Working privacy-notice link and readable static content without JavaScript.
+- Four selectable floor plans and a filterable list of nearby destinations.
+- Facilities carousel with previous and next controls, slide selection, arrow keys and swipe gestures.
+- Expandable FAQs, an enquiry form and button-specific WhatsApp messages to **+60 17-245 6779**.
+- Privacy Policy and Terms of Use links that work without JavaScript.
 
 ## Editing content
 
-The `config` object at the top of `script.js` groups advisor contact details, layout studies, destinations, milestones, enquiry messages and enquiry topics. Static HTML supplies the initial and no-JavaScript content. **Update both the HTML and corresponding configuration when replacing that content**, including the fallback WhatsApp links.
+The `config` object at the top of `script.js` groups the WhatsApp contact, floor plans, destinations and enquiry messages. Each WhatsApp button’s `data-wa` value matches a key in `config.enquiries`. Update the HTML fallback links and the configuration when the phone number changes.
 
 Replace imagery with the same asset paths or update the relevant HTML and configuration. Preserve descriptive `alt` text and correct intrinsic dimensions. Keep artist-impression and placeholder labels until approved replacements exist.
-
-The footer’s business identity and contact details were reused from the supplied Bangsar reference with your approval. The advisor portrait is a typographic placeholder. No experience, awards, testimonials, prices, unit dimensions, room counts or completion promises were invented.
 
 The page deliberately contains `noindex, nofollow` for the local design stage. SEO publication settings are a later release decision.
 
@@ -57,12 +54,11 @@ No GTM container, Google Ads tag, pixel, iframe or analytics library is installe
 | Event | Trigger |
 | --- | --- |
 | `section_navigation` | Main navigation section link |
-| `floor_plan_select` | Demonstration layout selection |
+| `floor_plan_select` | Floor plan selection |
 | `location_filter` / `location_select` | Location exploration |
-| `timeline_select` | Development milestone selection |
-| `gallery_filter` / `gallery_open` | Gallery interaction |
-| `enquiry_topic_select` | Enquiry-topic selection |
-| `whatsapp_click` | WhatsApp CTA click; this does not confirm a message was sent |
+| `gallery_slide` | Gallery slide selection |
+| `enquiry_submit` | Contact form submission result |
+| `whatsapp_click` | WhatsApp button click |
 
 Events have only `event`, `section` and `item` fields. Do not add phone numbers, names, email addresses, free-text messages or other personal data to that queue. Events are temporary in-memory data and disappear on reload. The site uses no cookies or browser storage.
 

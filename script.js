@@ -3,7 +3,7 @@
 (() => {
   // Local Phase 1. No external tracking code is loaded; the contact form posts only when submitted.
   const config = {
-    advisor: { name: 'Premm', phone: '60198995496' },
+    advisor: { greetingName: 'Suria', phone: '60172456779' },
     plans: {
       'study-01': { title: 'Type A', image: 'assets/images/TypeA.webp' },
       'study-02': { title: 'Type B', image: 'assets/images/TypeB.webp' },
@@ -30,20 +30,18 @@
       tungShin: { category: 'healthcare', categoryLabel: 'Healthcare', title: 'Tung Shin Hospital', status: 'Existing healthcare', distance: '4.5km', description: 'An established Kuala Lumpur hospital providing a range of medical and healthcare services.' }
     },
     enquiries: {
-      hero: "I'd like to know more about Binastra Cochrane.",
-      facilities: 'Please share the confirmed facilities for Binastra Cochrane.',
-      'floor-plans': 'Please share the approved Binastra Cochrane floor plans.',
-      location: 'Could you share the verified Binastra Cochrane location and access details?',
-      ethos: 'Please share verified updates on Menara Ethos in the wider TRX district.',
-      advisor: "I'd like your guidance on Binastra Cochrane.",
-      mobile: "I'd like to enquire about Binastra Cochrane.",
-      enquiry: "I'd like more information about Binastra Cochrane."
-    },
-    interests: {
-      overview: "I'd like more information about Binastra Cochrane.",
-      plans: 'Please share the approved floor plans for Binastra Cochrane.',
-      viewing: 'Could you advise on available viewing arrangements for Binastra Cochrane?',
-      future: 'Please share verified future-development updates around Cochrane and TRX.'
+      'header-whatsapp': "I would like to know more about Cochrane Residency.",
+      'hero-e-brochure': 'I would like to get the e-brochure and latest price for Cochrane Residency.',
+      'highlights-project-details': 'I would like to get more information for Cochrane Residency ',
+      'location-map-pin': 'I would like to get the location for Cochrane Residency?',
+      'layout-pricing': 'Can you let me know the price of each unit for Cochrane Residency?',
+      'showunit-appointment': "I'd like to visit the Cochrane Residency show unit. What appointment times are available?",
+      'monash-campus-updates': 'I would like to know more about Cochrane Residency.',
+      'menara-ethos-updates': 'I would like to know more about Cochrane Residency.',
+      'gallery-facilities': 'I would like to view all the facilities and all information for Cochrane Residency.',
+      'faq-follow-up': 'I would like to know more about Cochrane Residency.',
+      'contact-whatsapp': "I would like to know more about Cochrane Residency.",
+      'mobile-whatsapp': "I would like to know more about Cochrane Residency."
     }
   };
 
@@ -55,18 +53,19 @@
     window.dataLayer.push({ event, section, item });
   }
   function whatsapp(message) {
-    return `https://wa.me/${config.advisor.phone}?text=${encodeURIComponent(`Hi ${config.advisor.name}, ${message}`)}`;
+    const text = `Hi ${config.advisor.greetingName}, ${message.trimEnd()} 😊`;
+    return `https://wa.me/${config.advisor.phone}?text=${encodeURIComponent(text)}`;
   }
   function pressed(buttons, selected) {
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
   }
 
   $$('[data-wa]').forEach(link => {
-    link.href = whatsapp(config.enquiries[link.dataset.wa]);
+    const enquiry = link.dataset.wa;
+    link.href = whatsapp(config.enquiries[enquiry]);
     link.addEventListener('click', () => {
-      let item = link.dataset.wa;
-      if (item === 'floor-plans') item = selectedPlan;
-      track('whatsapp_click', link.dataset.wa, item);
+      const item = enquiry === 'layout-pricing' ? selectedPlan : enquiry;
+      track('whatsapp_click', enquiry, item);
     });
   });
 
@@ -138,7 +137,7 @@
     $('#destination-status').textContent = place.status.toUpperCase();
     $('#destination-description').textContent = place.description;
     const distance = $('#destination-distance');
-    distance.textContent = place.distance ? `${place.distance} from Binastra Cochrane` : 'Distance to be confirmed';
+    distance.textContent = place.distance ? `${place.distance} from Cochrane Residency` : 'Distance to be confirmed';
     $$('[data-map]').forEach(marker => marker.classList.toggle('is-active', marker.dataset.map === key));
   }
   function filterLocations(category) {
@@ -243,12 +242,6 @@
     });
   }
 
-  function openPrivacyFromHash() {
-    if (window.location.hash === '#privacy') $('#privacy').open = true;
-  }
-  window.addEventListener('hashchange', openPrivacyFromHash);
-  $('a[href="#privacy"]').addEventListener('click', () => { $('#privacy').open = true; });
-  openPrivacyFromHash();
   $('#copyright-year').textContent = String(new Date().getFullYear());
   document.documentElement.classList.add('has-js');
 })();
