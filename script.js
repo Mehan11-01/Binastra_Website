@@ -214,6 +214,7 @@
       submitLabel.textContent = 'SENDING…';
       formStatus.className = 'form-status';
       formStatus.textContent = 'Sending your enquiry…';
+      let activationRequired = false;
 
       try {
         const response = await fetch(contactForm.action, {
@@ -221,8 +222,9 @@
           body: new FormData(contactForm),
           headers: { Accept: 'application/json' }
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success === 'false' || result.success === false) {
+        const result = await response.json();
+        activationRequired = /needs? activation|activate form/i.test(result?.message ?? '');
+        if (activationRequired || !response.ok || ![true, 'true'].includes(result?.success)) {
           throw new Error('Submission was not accepted.');
         }
 
@@ -232,7 +234,9 @@
         track('enquiry_submit', 'contact', 'success');
       } catch (error) {
         formStatus.className = 'form-status is-error';
-        formStatus.textContent = 'We could not send your enquiry. Please try again or contact us on WhatsApp.';
+        formStatus.textContent = activationRequired
+          ? 'The enquiry form is awaiting activation. Please contact us by email or WhatsApp.'
+          : 'We could not confirm delivery. Please try again or contact us by email or WhatsApp.';
         track('enquiry_submit', 'contact', 'error');
       } finally {
         isSubmitting = false;
